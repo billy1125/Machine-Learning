@@ -8,26 +8,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 環境設定
 
-使用 Conda 管理 Python 環境（Python 3.10）。
+使用 [uv](https://docs.astral.sh/uv/) 管理 Python 環境（Python 3.13）。套件清單記在 `pyproject.toml`，確切版本鎖在 `uv.lock`，虛擬環境建在專案根目錄的 `.venv/`（已列入 `.gitignore`）。`pyproject.toml` 設定 `python-preference = "only-managed"`，只使用 uv 自己下載的 Python，不會用到 Conda 或系統的 Python。
 
 ```bash
-# 建立環境（初次設定）
-conda create --name machinelearning python=3.10
+# 依 uv.lock 建立或更新環境（初次設定、拉下新版本後執行）
+uv sync
 
-# 啟動環境
-conda activate machinelearning
+# 啟動 Jupyter（不需要先 activate）
+uv run jupyter lab
 
-# 安裝套件（conda 管理的套件）
-conda install jupyter numpy pandas matplotlib scipy scikit-learn statsmodels seaborn
+# 新增 / 移除套件（會同步更新 pyproject.toml 與 uv.lock）
+uv add <套件名稱>
+uv remove <套件名稱>
 
-# 安裝 conda 未收錄的套件（透過 pip）
-pip install lifelines
-
-# 啟動 Jupyter
-jupyter notebook
+# 只在開發時用的工具放 dev 群組
+uv add --dev <套件名稱>
 ```
 
-常用 Conda 指令詳見 `env_setting/Conda Prompt.md`。
+VS Code 或其他編輯器開啟 Notebook 時，kernel 選 `.venv/bin/python`。舊的 Conda 指令筆記保留在 `env_setting/Conda Prompt.md`，已不是本專案的標準環境。
 
 ## 目錄結構
 
@@ -51,7 +49,7 @@ jupyter notebook
 - **`init_weights.py`**：參數初始化方法（Kaiming uniform/normal、Xavier 等）
 - **`cnnTrainExample.py`**：完整訓練範例
 
-**執行注意事項**：CNN 相關腳本（`cnnTrainExample.py` 等）必須在 `python_code/CNN/` 目錄下執行，才能正確解析本地 import（`from classCnn import NeuralNetwork`、`from functionsCnn import *`）。RNN 範例（`python_code/RNN/rnnTrainSimpleExample.py`）則需從專案根目錄執行，因為 `import modules.rnn as fr` 依賴根目錄的 `modules/` 套件。
+**執行注意事項**：CNN 相關腳本（`cnnTrainExample.py` 等）必須在 `python_code/CNN/` 目錄下執行，才能正確解析本地 import（`from classCnn import NeuralNetwork`、`from functionsCnn import *`），例如 `cd python_code/CNN && uv run python cnnTrainExample.py`（uv 會往上層找到專案的 `.venv`）。RNN 範例（`python_code/RNN/rnnTrainSimpleExample.py`）則需從專案根目錄執行，因為 `import modules.rnn as fr` 依賴根目錄的 `modules/` 套件。
 
 ## 資料集（`Data/`）
 
@@ -67,13 +65,24 @@ jupyter notebook
 
 ## 使用的套件
 
-| 套件 | 建議版本 | 用途 |
+版本下限以 `pyproject.toml` 為準，下表與其一致。
+
+| 套件 | 版本下限 | 用途 |
 |------|----------|------|
-| `numpy` | ≥1.23 | 數值計算（從零實作神經網路的核心） |
-| `pandas` | ≥1.5 | 資料載入與處理 |
-| `matplotlib` | ≥3.5 | 資料視覺化與訓練曲線繪製 |
-| `scipy` | ≥1.9 | 科學計算、統計分析 |
-| `scikit-learn` | ≥1.1 | 模型評估、前處理、現成演算法對照 |
-| `statsmodels` | ≥0.13 | 統計模型（線性迴歸、GLM） |
-| `seaborn` | ≥0.12 | 統計圖表視覺化 |
-| `lifelines` | ≥0.27 | 存活分析（Cox 比例風險模型，需 pip 安裝） |
+| `numpy` | ≥2.5.5 | 數值計算（從零實作神經網路的核心） |
+| `pandas` | ≥2.3.3 | 資料載入與處理 |
+| `matplotlib` | ≥3.11.2 | 資料視覺化與訓練曲線繪製 |
+| `scipy` | ≥1.18.1 | 科學計算、統計分析 |
+| `scikit-learn` | ≥1.10.0 | 模型評估、前處理、現成演算法對照 |
+| `statsmodels` | ≥0.15.0 | 統計模型（線性迴歸、GLM） |
+| `seaborn` | ≥0.13.2 | 統計圖表視覺化 |
+| `sympy` | ≥1.14.0 | 符號運算 |
+| `lifelines` | ≥0.30.3 | 存活分析（Cox 比例風險模型） |
+| `semopy` | ≥2.3.11 | 結構方程模型 (SEM) |
+| `factor-analyzer` | ≥0.5.1 | 因素分析 |
+| `ahpy` | ≥2.1 | 層級分析法 (AHP) |
+| `cvxpy` | ≥1.9.4 | 凸最佳化（最佳最差法 BWM 求解） |
+
+開發群組 (`dev`)：`jupyterlab` ≥4.7.0、`ipykernel` ≥7.4.0。
+
+Notebook 內殘留的 `!pip install ...` 儲存格不需要執行，套件已由 uv 安裝。

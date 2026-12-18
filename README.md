@@ -11,32 +11,41 @@
 
 ## 環境需求
 
-使用 **Conda** 管理虛擬環境（Python 3.10）。
+使用 [uv](https://docs.astral.sh/uv/) 管理虛擬環境（Python 3.13）。套件清單在 `pyproject.toml`，確切版本鎖在 `uv.lock`。
 
 ```bash
-conda activate machinelearning
-jupyter notebook
+# 1. 安裝 uv（macOS，擇一）
+brew install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 2. 在專案根目錄建立環境（會自動下載 Python 3.13 並安裝所有套件到 .venv/）
+uv sync
+
+# 3. 啟動 Jupyter
+uv run jupyter lab
 ```
+
+新增套件用 `uv add <套件名稱>`，不要用 `pip install`，否則 `pyproject.toml` 與 `uv.lock` 不會記錄。
 
 ## 使用套件
 
-| 套件 | 版本建議 | 用途 |
+| 套件 | 版本下限 | 用途 |
 |------|----------|------|
-| `numpy` | ≥1.23 | 數值計算（從零實作神經網路的核心） |
-| `pandas` | ≥1.5 | 資料載入與處理 |
-| `matplotlib` | ≥3.5 | 資料視覺化 |
-| `scipy` | ≥1.9 | 科學計算、統計分析 |
-| `scikit-learn` | ≥1.1 | 機器學習工具、模型評估、前處理 |
-| `statsmodels` | ≥0.13 | 統計模型（線性迴歸、GLM） |
-| `seaborn` | ≥0.12 | 統計圖表視覺化 |
-| `lifelines` | ≥0.27 | 存活分析（Cox 比例風險模型） |
+| `numpy` | ≥2.5.5 | 數值計算（從零實作神經網路的核心） |
+| `pandas` | ≥2.3.3 | 資料載入與處理 |
+| `matplotlib` | ≥3.11.2 | 資料視覺化 |
+| `scipy` | ≥1.18.1 | 科學計算、統計分析 |
+| `scikit-learn` | ≥1.10.0 | 機器學習工具、模型評估、前處理 |
+| `statsmodels` | ≥0.15.0 | 統計模型（線性迴歸、GLM） |
+| `seaborn` | ≥0.13.2 | 統計圖表視覺化 |
+| `sympy` | ≥1.14.0 | 符號運算 |
+| `lifelines` | ≥0.30.3 | 存活分析（Cox 比例風險模型） |
+| `semopy` | ≥2.3.11 | 結構方程模型 (SEM) |
+| `factor-analyzer` | ≥0.5.1 | 因素分析 |
+| `ahpy` | ≥2.1 | 層級分析法 (AHP) |
+| `cvxpy` | ≥1.9.4 | 凸最佳化（最佳最差法 BWM） |
 
-安裝：
-
-```bash
-conda install numpy pandas matplotlib scipy scikit-learn statsmodels seaborn
-pip install lifelines
-```
+開發工具：`jupyterlab`、`ipykernel`（`dev` 群組，`uv sync` 預設會一起安裝）。
 
 ## 從零實作神經網路架構（`python_code/`）
 
@@ -49,7 +58,7 @@ pip install lifelines
 - `init_weights.py`：Kaiming、Xavier 等參數初始化方法
 - `cnnTrainExample.py`：完整訓練範例
 
-> 執行 CNN 腳本前需先切換到 `python_code/CNN/` 目錄（本地 import 依賴此路徑）。
+> 執行 CNN 腳本前需先切換到 `python_code/CNN/` 目錄（本地 import 依賴此路徑），例如 `cd python_code/CNN && uv run python cnnTrainExample.py`。
 
 **RNN 框架**（`python_code/RNN/`）
 - `rnnTrainSimpleExample.py`：簡單 RNN 訓練範例，引用根目錄的 `modules/rnn`
